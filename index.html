@@ -47,7 +47,7 @@
         }
 
         .app {
-            max-width: 520px;
+            max-width: 600px;
             margin: 0 auto;
             min-height: 100vh;
             padding: 16px;
@@ -149,10 +149,52 @@
             border-radius: 12px;
         }
 
-        .user-list {
+        /* GRADE DE USUÁRIOS EM 3 COLUNAS */
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .user-btn {
+            background: #fff;
+            color: var(--text);
+            border: 3px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 78px;
+            text-align: center;
+            word-break: break-word;
+        }
+
+        .user-btn:active {
+            transform: scale(0.97);
+            background: #eef2ee;
+            border-color: var(--primary);
+        }
+
+        .user-btn.admin {
+            border-color: var(--accent);
+            background: #fffbeb;
+        }
+
+        .user-icon {
+            font-size: 22px;
+            line-height: 1;
+        }
+
+        @media (max-width: 360px) {
+            .user-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         .pin-display {
@@ -336,6 +378,7 @@
             color: var(--muted);
             font-size: 16px;
             text-align: center;
+            grid-column: 1 / -1;
         }
     </style>
 </head>
@@ -343,16 +386,16 @@
 <body>
     <div class="app">
         <div class="header">
-            <img src="logo.png" alt="Logo da Paróquia" class="header-logo" />
+            <img src="logo.png" alt="Logo da Paróquia" class="header-logo" onerror="this.style.display='none'" />
             <h1>Ofertas da Paróquia</h1>
             <p id="headerSubtitle">Carregando usuários...</p>
         </div>
 
-        <!-- TELA 1: USUÁRIOS -->
+        <!-- TELA 1: USUÁRIOS (3 COLUNAS) -->
         <div id="screen-users" class="screen active">
             <div class="card">
                 <span class="label" style="text-align:center;">Quem está registrando?</span>
-                <div id="userList" class="user-list">
+                <div id="userList" class="user-grid">
                     <p class="muted">Buscando nomes no servidor...</p>
                 </div>
             </div>
@@ -428,13 +471,9 @@
             <div class="card">
                 <span class="label">4. Horário da Missa / Observação</span>
                 <div class="chip-grid" id="massTimesGrid">
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 07:30h', this)">🕒
-                        07:30h</button>
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 10:00h', this)">🕒
-                        10h</button>
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 18:00h', this)">🕒
-                        18h</button>
-                    
+                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 07:30h', this)">🕒 07:30h</button>
+                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 10:00h', this)">🕒 10h</button>
+                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 18:00h', this)">🕒 18h</button>
                     <button type="button" class="chip-btn" onclick="selectMassTime('', this)">✏️ Outro</button>
                 </div>
                 <label class="label" for="offerObs" style="font-size:17px;">Detalhe (opcional)</label>
@@ -453,15 +492,15 @@
                 <small id="summaryMonthLabel">Total do Mês</small>
                 <strong id="summaryTotal">R$ 0,00</strong>
                 <small id="summaryCount">0 registro(s)</small>
-                <button id="btnExportExcel" class="btn btn-primary btn-sm" style="display:none;"
-                    onclick="exportExcel()">📥 Baixar Excel (.xlsx)</button>
             </div>
 
             <div class="row-2">
                 <button class="btn btn-accent btn-sm" onclick="copyWhatsApp()">📋 Copiar Resumo</button>
                 <button class="btn btn-outline btn-sm" onclick="openNewOffer()">➕ Nova Oferta</button>
-                <button class="btn btn-primary btn-sm" onclick="exportExcel()">📥 Baixar Excel (.xlsx)</button>
             </div>
+
+            <button id="btnExportExcel" class="btn btn-primary btn-sm" style="display:none;"
+                onclick="exportExcel()">📥 Baixar Excel (.xlsx)</button>
 
             <div class="card">
                 <span class="label">Últimos Lançamentos</span>
@@ -478,23 +517,29 @@
     <div id="toast" class="toast"></div>
 
     <script>
-        // 🔧 TROQUE AQUI PELOS DADOS DO SEU SUPABASE
         const SUPABASE_URL = 'https://jnhimmgelypkiavqusdg.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpuaGltbWdlbHlwa2lhdnF1c2RnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2NjM4MDMsImV4cCI6MjExNDIzOTgwM30.MJYGPEQx5xV-sueWpU6zBYYgz6Fah_VVYToYe1RzAi0';
 
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const MASS_TIMES = ['Missa das 07h', 'Missa das 09h', 'Missa das 17h', 'Missa das 19h', 'Missa das 20h'];
+        const MASS_TIMES = ['Missa das 07:30h', 'Missa das 10:00h', 'Missa das 18:00h'];
+
+        const FALLBACK_USER = {
+            id: 'fallback-admin',
+            nome: 'Reserva',
+            pin: '9876',
+            papel: 'admin'
+        };
 
         let usuariosCache = [];
         let ofertasCache = [];
         let currentUser = null;
         let selectedUserTemp = null;
         let pinInput = '';
-        let selectedType = 'Missa';
+        let selectedType = 'Ofertas';
         let moneyCents = 0;
 
         function formatBRL(cents) {
-            return (cents / 100).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+            return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
         function formatDateBR(iso) {
@@ -508,23 +553,23 @@
             t.textContent = msg;
             t.className = isError ? 'toast error' : 'toast';
             t.style.display = 'block';
-            setTimeout(() => {t.style.display = 'none';}, 3000);
+            setTimeout(() => { t.style.display = 'none'; }, 3000);
         }
 
         function showScreen(id, subtitle) {
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(id).classList.add('active');
             if (subtitle) document.getElementById('headerSubtitle').textContent = subtitle;
-            window.scrollTo({top: 0, behavior: 'smooth'});
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         async function loadUsers() {
             const container = document.getElementById('userList');
-            const {data, error} = await db
+            const { data, error } = await db
                 .from('usuarios')
                 .select('id, nome, pin, papel')
                 .eq('ativo', true)
-                .order('nome', {ascending: true});
+                .order('nome', { ascending: true });
 
             if (error) {
                 container.innerHTML = '<p class="muted">Erro ao conectar no Supabase. Confira a URL e a Anon Key.</p>';
@@ -533,23 +578,40 @@
                 return;
             }
 
-            usuariosCache = data || [];
-            document.getElementById('headerSubtitle').textContent = 'Toque no seu nome para entrar';
-
-            if (usuariosCache.length === 0) {
-                container.innerHTML = '<p class="muted">Nenhum usuário cadastrado.</p>';
+            const lista = data || [];
+            if (lista.length === 0) {
+                usuariosCache = [FALLBACK_USER];
+                document.getElementById('headerSubtitle').textContent = 'Modo contingência • Sem usuários ativos';
+                container.innerHTML = `
+                    <p class="muted">Nenhum usuário ativo encontrado.</p>
+                    <button class="user-btn admin" onclick="selectUser('${FALLBACK_USER.id}')">
+                        <span class="user-icon">🆘</span>
+                        <span>${FALLBACK_USER.nome}</span>
+                    </button>
+                `;
                 return;
             }
 
+            usuariosCache = lista.sort((a, b) => {
+                if (a.nome === 'Outros') return 1;
+                if (b.nome === 'Outros') return -1;
+                if (a.papel === 'admin' && b.papel !== 'admin') return 1;
+                if (b.papel === 'admin' && a.papel !== 'admin') return -1;
+                return a.nome.localeCompare(b.nome, 'pt-BR');
+            });
+
+            document.getElementById('headerSubtitle').textContent = 'Toque no seu nome para entrar';
             container.innerHTML = usuariosCache.map(u => `
-        <button class="btn btn-outline" onclick="selectUser('${u.id}')">
-          ${u.papel === 'admin' ? '🧾' : '👤'} ${u.nome}
-        </button>
-      `).join('');
+                <button class="user-btn ${u.papel === 'admin' ? 'admin' : ''}" onclick="selectUser('${u.id}')">
+                    <span class="user-icon">${u.papel === 'admin' ? '🧾' : (u.nome === 'Outros' ? '➕' : '👤')}</span>
+                    <span>${u.nome}</span>
+                </button>
+            `).join('');
         }
 
         function selectUser(userId) {
             selectedUserTemp = usuariosCache.find(u => u.id === userId);
+            if (!selectedUserTemp) return;
             pinInput = '';
             updatePinDisplay();
             document.getElementById('pinTitle').textContent = `Senha de ${selectedUserTemp.nome} (4 números)`;
@@ -604,7 +666,7 @@
             document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('selected'));
             moneyCents = 0;
             updateMoneyDisplay();
-            selectedType = 'Missa';
+            selectedType = 'Ofertas';
             document.querySelectorAll('.type-btn').forEach((b, i) => b.classList.toggle('selected', i === 0));
             showScreen('screen-new', 'Nova Oferta • ' + currentUser.nome);
         }
@@ -667,12 +729,14 @@
             btn.disabled = true;
             btn.textContent = 'Salvando...';
 
-            const {error} = await db.from('ofertas').insert([{
+            const usuarioIdParaBanco = currentUser.id === 'fallback-admin' ? null : currentUser.id;
+
+            const { error } = await db.from('ofertas').insert([{
                 data: date,
                 tipo: selectedType,
                 valor_centavos: moneyCents,
                 observacao: obs || null,
-                usuario_id: currentUser.id,
+                usuario_id: usuarioIdParaBanco,
                 usuario_nome: currentUser.nome
             }]);
 
@@ -694,7 +758,7 @@
             }
             if (!confirm('Tem certeza que deseja apagar este lançamento?')) return;
 
-            const {error} = await db.from('ofertas').delete().eq('id', id);
+            const { error } = await db.from('ofertas').delete().eq('id', id);
             if (error) {
                 console.error(error);
                 return showToast('Erro ao apagar.', true);
@@ -710,14 +774,14 @@
 
             const now = new Date();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const monthName = now.toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'});
+            const monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
             document.getElementById('summaryMonthLabel').textContent = `Total de ${monthName}`;
 
-            const {data, error} = await db
+            const { data, error } = await db
                 .from('ofertas')
                 .select('*')
-                .order('data', {ascending: false})
-                .order('criado_em', {ascending: false})
+                .order('data', { ascending: false })
+                .order('criado_em', { ascending: false })
                 .limit(50);
 
             if (error) {
@@ -733,15 +797,14 @@
             document.getElementById('summaryTotal').textContent = formatBRL(totalCents);
             document.getElementById('summaryCount').textContent = `${monthOffers.length} registro(s) neste mês`;
 
+            const canDelete = currentUser && currentUser.papel === 'admin';
+            const btnExcel = document.getElementById('btnExportExcel');
+            if (btnExcel) btnExcel.style.display = canDelete ? 'flex' : 'none';
+
             if (ofertasCache.length === 0) {
                 container.innerHTML = '<p class="muted">Nenhuma oferta registrada ainda.</p>';
                 return;
             }
-
-            const canDelete = currentUser && currentUser.papel === 'admin';
-
-            const btnExcel = document.getElementById('btnExportExcel');
-            if (btnExcel) btnExcel.style.display = canDelete ? 'flex' : 'none';
 
             container.innerHTML = ofertasCache.map(o => {
                 const deleteBtn = canDelete
@@ -749,24 +812,24 @@
                     : '';
 
                 return `
-          <div class="offer-item">
-            <div class="offer-info">
-              <strong>${o.tipo}</strong> • ${formatDateBR(o.data)}<br/>
-              <span class="obs">Por: ${o.usuario_nome}${o.observacao ? ' • ' + o.observacao : ''}</span>
-            </div>
-            <div style="text-align:right;">
-              <div class="offer-value">${formatBRL(o.valor_centavos)}</div>
-              ${deleteBtn}
-            </div>
-          </div>
-        `;
+                    <div class="offer-item">
+                        <div class="offer-info">
+                            <strong>${o.tipo}</strong> • ${formatDateBR(o.data)}<br/>
+                            <span class="obs">Por: ${o.usuario_nome}${o.observacao ? ' • ' + o.observacao : ''}</span>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="offer-value">${formatBRL(o.valor_centavos)}</div>
+                            ${deleteBtn}
+                        </div>
+                    </div>
+                `;
             }).join('');
         }
 
         function copyWhatsApp() {
             const now = new Date();
             const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const monthName = now.toLocaleDateString('pt-BR', {month: 'long', year: 'numeric'});
+            const monthName = now.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
             const monthOffers = ofertasCache.filter(o => o.data.startsWith(monthKey));
             const totalCents = monthOffers.reduce((acc, o) => acc + o.valor_centavos, 0);
 
@@ -788,60 +851,51 @@
             });
         }
 
-        {
-            function exportExcel() {
-                if (!currentUser || currentUser.papel !== 'admin') {
-                    return showToast('Apenas a Tesouraria pode baixar a planilha.', true);
-                }
-                if (!ofertasCache || ofertasCache.length === 0) {
-                    return showToast('Não há ofertas para exportar.', true);
-                }
-                // ... restante da função continua igual
-                if (!ofertasCache || ofertasCache.length === 0) {
-                    return showToast('Não há ofertas para exportar.', true);
-                }
-
-                const now = new Date();
-                const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-                const monthOffers = ofertasCache.filter(o => o.data.startsWith(monthKey));
-                const lista = monthOffers.length > 0 ? monthOffers : ofertasCache;
-
-                // Monta as linhas da planilha
-                const rows = lista.map(o => ({
-                    'Data': formatDateBR(o.data),
-                    'Tipo': o.tipo,
-                    'Valor (R$)': Number((o.valor_centavos / 100).toFixed(2)),
-                    'Horário / Observação': o.observacao || '',
-                    'Lançado por': o.usuario_nome
-                }));
-
-                // Linha de total no final
-                const totalReais = lista.reduce((acc, o) => acc + o.valor_centavos, 0) / 100;
-                rows.push({
-                    'Data': '',
-                    'Tipo': 'TOTAL',
-                    'Valor (R$)': Number(totalReais.toFixed(2)),
-                    'Horário / Observação': `${lista.length} lançamento(s)`,
-                    'Lançado por': ''
-                });
-
-                // Cria e baixa o arquivo .xlsx
-                const ws = XLSX.utils.json_to_sheet(rows);
-                ws['!cols'] = [
-                    {wch: 14}, // Data
-                    {wch: 14}, // Tipo
-                    {wch: 14}, // Valor
-                    {wch: 30}, // Observação
-                    {wch: 20}  // Lançado por
-                ];
-
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'Ofertas');
-
-                const fileName = `ofertas-paroquia-${monthKey}.xlsx`;
-                XLSX.writeFile(wb, fileName);
-                showToast('Planilha Excel baixada!');
+        function exportExcel() {
+            if (!currentUser || currentUser.papel !== 'admin') {
+                return showToast('Apenas a Tesouraria pode baixar a planilha.', true);
             }
+            if (!ofertasCache || ofertasCache.length === 0) {
+                return showToast('Não há ofertas para exportar.', true);
+            }
+
+            const now = new Date();
+            const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const monthOffers = ofertasCache.filter(o => o.data.startsWith(monthKey));
+            const lista = monthOffers.length > 0 ? monthOffers : ofertasCache;
+
+            const rows = lista.map(o => ({
+                'Data': formatDateBR(o.data),
+                'Tipo': o.tipo,
+                'Valor (R$)': Number((o.valor_centavos / 100).toFixed(2)),
+                'Horário / Observação': o.observacao || '',
+                'Lançado por': o.usuario_nome
+            }));
+
+            const totalReais = lista.reduce((acc, o) => acc + o.valor_centavos, 0) / 100;
+            rows.push({
+                'Data': '',
+                'Tipo': 'TOTAL',
+                'Valor (R$)': Number(totalReais.toFixed(2)),
+                'Horário / Observação': `${lista.length} lançamento(s)`,
+                'Lançado por': ''
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = [
+                { wch: 14 },
+                { wch: 14 },
+                { wch: 14 },
+                { wch: 30 },
+                { wch: 20 }
+            ];
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Ofertas');
+
+            const fileName = `ofertas-paroquia-${monthKey}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast('Planilha Excel baixada!');
         }
 
         loadUsers();
