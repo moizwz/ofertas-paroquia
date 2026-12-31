@@ -399,7 +399,7 @@
             <div class="card">
                 <span class="label">2. Tipo de Oferta</span>
                 <div class="type-grid">
-                    <button class="type-btn selected" onclick="selectType('Missa', this)">🙏 Missa</button>
+                    <button class="type-btn selected" onclick="selectType('Ofertas', this)">🙏 Ofertas</button>
                     <button class="type-btn" onclick="selectType('Dízimo', this)">✉️ Dízimo</button>
                     <button class="type-btn" onclick="selectType('Doação', this)">🤝 Doação</button>
                     <button class="type-btn" onclick="selectType('Outro', this)">📦 Outro</button>
@@ -428,16 +428,13 @@
             <div class="card">
                 <span class="label">4. Horário da Missa / Observação</span>
                 <div class="chip-grid" id="massTimesGrid">
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 07h', this)">🕒
-                        07h</button>
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 09h', this)">🕒
-                        09h</button>
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 17h', this)">🕒
-                        17h</button>
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 19h', this)">🕒
-                        19h</button>
-                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 20h', this)">🕒
-                        20h</button>
+                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 07:30h', this)">🕒
+                        07:30h</button>
+                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 10:00h', this)">🕒
+                        10h</button>
+                    <button type="button" class="chip-btn" onclick="selectMassTime('Missa das 18:00h', this)">🕒
+                        18h</button>
+                    
                     <button type="button" class="chip-btn" onclick="selectMassTime('', this)">✏️ Outro</button>
                 </div>
                 <label class="label" for="offerObs" style="font-size:17px;">Detalhe (opcional)</label>
